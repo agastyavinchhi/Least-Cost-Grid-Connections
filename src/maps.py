@@ -786,7 +786,7 @@ def folium_map(cfg):
                        style_function=lambda f: {"color": "blue", "weight": 5, "opacity": 0.5}).add_to(m)
     fg = folium.FeatureGroup(name="Substations >= 115 kV").add_to(m)
     for _, s in subs.iterrows():
-        folium.RegularPolygonMarker([s.geometry.y, s.geometry.x], number_of_sides=3, radius=8, color="black",
+        folium.RegularPolygonMarker([s.geometry.y, s.geometry.x], number_of_sides=3, rotation=30, radius=8, color="black",
                                     fill_color="red", fill_opacity=1,
                                     tooltip=f"{s.sub_id} {s['name'] or ''} ({s.max_kv:.0f} kV)").add_to(fg)
     fg = folium.FeatureGroup(name="Sites").add_to(m)
@@ -799,9 +799,33 @@ def folium_map(cfg):
     log.info("saved outputs/tieline_map.html")
 
 
+def export_web_layers(cfg):
+    """Small WGS84 GeoJSON copies of the vector results for the Streamlit dashboard.
+
+    They live in outputs/ (committed), so the dashboard runs without the 2 GB data folder.
+    """
+    out = PATHS.outputs / "geo"
+    out.mkdir(exist_ok=True)
+    subs = gpd.read_file(PATHS.processed / "substations.gpkg")
+    subs = subs[["sub_id", "name", "max_kv", "geometry"]].to_crs(4326)
+    sites = gpd.read_file(PATHS.processed / "sites.gpkg")[["site_id", "group", "name", "geometry"]].to_crs(4326)
+    routes = gpd.read_file(PATHS.processed / "routes.gpkg")[["site_id", "kind", "geometry"]]
+    routes["geometry"] = routes.geometry.simplify(15)
+    routes = routes.to_crs(4326)
+    actual = gpd.read_file(PATHS.processed / "actual_genties.gpkg")[["site_id", "confidence", "geometry"]].to_crs(4326)
+    counties = gpd.read_file(PATHS.processed / "counties.gpkg")[["NAME", "geometry"]]
+    counties["geometry"] = counties.geometry.simplify(200)
+    counties = counties.to_crs(4326)
+    for name, g in [("substations", subs), ("sites", sites), ("routes", routes),
+                    ("actual_genties", actual), ("counties", counties)]:
+        g.to_file(out / f"{name}.geojson", driver="GeoJSON", COORDINATE_PRECISION=6)
+    log.info("saved outputs/geo/*.geojson")
+
+
 def run(cfg=None):
     from .common import load_config
     cfg = cfg or load_config()
+    export_web_layers(cfg)
     plot_layers(cfg)
     plot_cost_surface(cfg)
     plot_sites_on_cost(cfg)

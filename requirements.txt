@@ -18,3 +18,5 @@ nbformat
 ipykernel
 pyogrio
 tabulate>=0.9
+streamlit>=1.68
+altair

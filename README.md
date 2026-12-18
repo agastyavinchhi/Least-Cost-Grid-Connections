@@ -153,6 +153,22 @@ validation close-ups add NLCD land cover and OSM roads and power lines around ea
 | `routes_vs_straight.png` | least-cost routes vs straight lines over the valley floor, labelled with cost ratios |
 | `validation_overlay.png` | close-ups of each matched facility: real gen-tie vs model vs straight line |
 
+## Dashboard
+
+An interactive Streamlit dashboard covers the whole project: headline numbers, the interactive
+map, a per-site explorer (route, straight line and substations on a map, with the reason the
+costs differ), cost-model assumptions, sensitivity, validation and data sources.
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+It reads only committed files (`outputs/`, including the small GeoJSON layers in `outputs/geo/`,
+plus `config/`, `data/SOURCES.md` and `FINDINGS.md`), so it runs on a fresh clone without the
+2 GB data folder. It can be deployed as is on Streamlit Community Cloud with `app.py` as the
+entry point.
+
 ## Key findings
 
 See [FINDINGS.md](FINDINGS.md). In brief:
@@ -230,6 +246,8 @@ uv venv -p 3.11 .venv && uv pip install -p .venv -r requirements.txt
 | `outputs/validation_summary.md` | headline validation table |
 | `outputs/substations_missing_voltage.csv` | OSM substations excluded for missing voltage |
 | `outputs/figures/*.png` | layer check, cost surface, sites, routes vs straight lines, validation overlay |
+| `outputs/geo/*.geojson` | routes, sites, substations, real gen-ties and counties in WGS84, for the dashboard |
+| `app.py` | Streamlit dashboard (`streamlit run app.py`) |
 | `outputs/tieline_map.html` | interactive Folium map |
 
 ### Repository layout
