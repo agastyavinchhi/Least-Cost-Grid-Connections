@@ -795,6 +795,8 @@ def folium_map(cfg):
                             fill_color="gold" if s.group == "existing" else "cyan",
                             tooltip=f"{s.site_id} {s['name'] or ''} ({s.group})").add_to(fg)
     folium.LayerControl().add_to(m)
+    x0, y0, x1, y1 = sites.total_bounds
+    m.fit_bounds([[y0, x0], [y1, x1]], padding=(20, 20))
     m.save(PATHS.outputs / "tieline_map.html")
     log.info("saved outputs/tieline_map.html")
 

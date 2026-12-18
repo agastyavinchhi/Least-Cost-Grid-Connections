@@ -1,0 +1,5 @@
+# Dashboard only. Streamlit Community Cloud installs this file because it sits next to app.py.
+# The full pipeline needs ../requirements.txt.
+streamlit>=1.68
+pandas>=2
+pyyaml>=6
