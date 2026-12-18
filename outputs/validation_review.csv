@@ -1,0 +1,13 @@
+site_id,facility,n_start_lines,start_line_ids,matched_line_ids,substation_reached,substation_name,substation_kv,traced_km,confidence,note
+E00,San Luis Solar Garden,3,w1352388529;w1352388530;w1352388531,w1352388530,w309323027,Antonio Substation,69.0,0.02465208048319971,medium,"3 lines from facility, all reach the same substation"
+E01,Conejos 1 Community Solar Array,0,,,,,,,failed,no OSM power line ends within 500 m
+E02,"Monte Vista Solar 2 (CSG), LLC",2,w399010527;w1511117482,w1511117482,w1192010250,Homelake Substation,69.0,0.03214049059059784,medium,"2 lines from facility, all reach the same substation"
+E03,San Luis Valley Solar Ranch,1,w398445449,w398445449,w106217467,San Luis Valley Substation,230.0,6.238412687782001,high,single line from facility to substation
+E04,"Oak Leaf Solar XXX, LLC (CSG)",0,,,,,,,failed,no OSM power line ends within 500 m
+E05,Alamosa Solar South (CSG),0,,,,,,,failed,no OSM power line ends within 500 m
+E06,Rock Creek 2 (CSG),0,,,,,,,failed,no OSM power line ends within 500 m
+E07,Hooper Solar,36,w398449257;w398449258;w398449264;w1149316990;w1574887444;w1574887456;w1574887464;w1574887457;w1574887445;w1574887459;w1574887449;w1574887450;w1574887451;w1574887452;w1574887453;w1574887454;w1574887443;w1574887460;w1574887461;w1574887463;w1574887462;w1574887446;w1574887458;w1574887441;w1574887455;w1574887440;w1574887439;w398451520;w17003257;w775665525;w1574887442;w1574887448;w1574887447;w398445449;w1020470714;w784093840,w1574887463,w106217467,San Luis Valley Substation,230.0,0.01864682930482496,medium,"36 lines from facility, all reach the same substation"
+E08,Cogentrix of Alamosa,4,w398650437;w1149323129;w1149323127;w17003257,w1149323129,w398650435,Alamosa Solar Switching Station,115.0,0.12804215385216622,medium,"4 lines from facility, all reach the same substation"
+E09,San Luis Valley Solar Array,0,,,,,,,failed,no OSM power line ends within 500 m
+E10,Greater Sandhill I,5,w775628565;w775667732;w775667717;w398272547;w775665525,w398272547,w398299385,69,69.0,1.718033901845147,ambiguous,lines from the facility reach 3 different substations
+E11,SunE Alamosa,5,w775628565;w775667732;w775667717;w398272547;w775665525,w775667717,w775667723,,69.0,0.1502848901116035,ambiguous,lines from the facility reach 2 different substations

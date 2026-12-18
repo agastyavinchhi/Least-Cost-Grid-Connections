@@ -1,0 +1,142 @@
+# TieLine configuration: every parameter used by the pipeline lives here.
+#
+# Every cost value has a `source`. The MISO Transmission Cost Estimation Guide
+# could not be retrieved when this project was built (no current edition is
+# publicly downloadable from misoenergy.org, and the MTEP21 copy filed with the
+# Texas PUC returned HTTP 403). So every cost value below is the placeholder from
+# the project brief and is marked "assumption". See README "Cost method".
+
+study_area:
+  state_fips: "08"
+  counties: [Alamosa, Conejos, Costilla, Rio Grande, Saguache, Mineral]
+  buffer_m: {value: 15000, source: "project brief"}
+  crs: "EPSG:26913"
+  resolution_m: 30
+
+sources:
+  tiger_counties:
+    url: "https://www2.census.gov/geo/tiger/TIGER2024/COUNTY/tl_2024_us_county.zip"
+    version: "TIGER/Line 2024"
+  overpass:
+    endpoints:
+      - "https://overpass-api.de/api/interpreter"
+      - "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+    user_agent: "tieline-research/0.1"
+    timeout_s: 300
+  uspvdb:
+    url: "https://www.sciencebase.gov/catalog/file/get/6671c479d34e84915adb7536?f=__disk__ed%2F7b%2F9c%2Fed7b9ce6abb1fc8430fbfe830f8ee58e870c6af3"
+    landing: "https://www.sciencebase.gov/catalog/item/6671c479d34e84915adb7536"
+    filename: "uspvdb_v4_0_20260414.zip"
+    version: "USPVDB ver. 4.0 (April 2026)"
+  dem:
+    tile_url: "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/{tile}/USGS_1_{tile}.tif"
+    version: "USGS 3DEP 1 arc-second, 'current' staged tiles"
+  nlcd:
+    url: "https://www.mrlc.gov/downloads/sciweb1/shared/mrlc/data-bundles/Annual_NLCD_LndCov_2024_CU_C1V1.zip"
+    member: "Annual_NLCD_LndCov_2024_CU_C1V1.tif"
+    version: "Annual NLCD Collection 1.1, Land Cover 2024 (CONUS)"
+  padus:
+    # The ScienceBase PAD-US 4.1 state downloads now go through a file manager
+    # that requires sign-in, so the data comes from USGS GAP's public ArcGIS
+    # feature service, queried by the study-area bounding box.
+    service: "https://services.arcgis.com/v01gqwM5QqNysAAi/arcgis/rest/services/PADUS_Protection_Status_by_GAP_Status_Code/FeatureServer/0"
+    item: "https://www.arcgis.com/home/item.html?id=98fce3fb0c8241ce8847e9f7d0d212e9"
+    version: "PAD-US, USGS GAP 'Protection Status by GAP Status Code' feature service (version not stated in service metadata)"
+    page_size: 200
+    # Proclamation boundaries (outer boundaries that include private inholdings)
+    # are dropped, following USGS PAD-US analysis guidance.
+    keep_feature_classes: [Fee, Easement, Designation]
+
+cost:
+  voltage_kv: {value: 115, source: "project brief"}
+  # Base cost of a 115 kV single-circuit line on flat, open land.
+  # A placeholder: the MISO guide was not accessible. It scales every dollar
+  # figure equally, so the ratios (cost_ratio, ranks, substation choice) do not
+  # depend on it.
+  base_cost_per_mile: {value: 1500000, source: "assumption"}
+
+  # NLCD class code -> multiplier. "blocked" means no route may cross.
+  landcover:
+    default: {value: 1.0, source: "assumption"}
+    classes:
+      11: {name: "Open water", value: blocked, source: "project brief placeholder (assumption)"}
+      12: {name: "Perennial ice/snow", value: blocked, source: "project brief placeholder (assumption)"}
+      21: {name: "Developed, open space", value: 2.0, source: "project brief placeholder (assumption)"}
+      22: {name: "Developed, low intensity", value: 2.0, source: "project brief placeholder (assumption)"}
+      23: {name: "Developed, medium intensity", value: 3.0, source: "project brief placeholder (assumption)"}
+      24: {name: "Developed, high intensity", value: 3.0, source: "project brief placeholder (assumption)"}
+      31: {name: "Barren land", value: 1.0, source: "project brief placeholder (assumption)"}
+      41: {name: "Deciduous forest", value: 1.5, source: "project brief placeholder (assumption)"}
+      42: {name: "Evergreen forest", value: 1.5, source: "project brief placeholder (assumption)"}
+      43: {name: "Mixed forest", value: 1.5, source: "project brief placeholder (assumption)"}
+      52: {name: "Shrub/scrub", value: 1.0, source: "project brief placeholder (assumption)"}
+      71: {name: "Grassland/herbaceous", value: 1.0, source: "project brief placeholder (assumption)"}
+      81: {name: "Pasture/hay", value: 1.0, source: "project brief placeholder (assumption)"}
+      82: {name: "Cultivated crops", value: 1.0, source: "project brief placeholder (assumption)"}
+      90: {name: "Woody wetlands", value: 2.0, source: "project brief placeholder (assumption)"}
+      95: {name: "Emergent herbaceous wetlands", value: 2.0, source: "project brief placeholder (assumption)"}
+
+  # Slope in percent. Bins are [lower, upper); the last upper is open.
+  slope:
+    - {max_pct: 10, value: 1.0, source: "project brief placeholder (assumption)"}
+    - {max_pct: 25, value: 1.4, source: "project brief placeholder (assumption)"}
+    - {max_pct: null, value: blocked, source: "project brief placeholder (assumption)"}
+
+  # PAD-US GAP status -> multiplier. 0 means not protected.
+  protected:
+    1: {value: blocked, source: "project brief placeholder (assumption)"}
+    2: {value: blocked, source: "project brief placeholder (assumption)"}
+    3: {value: 1.5, source: "project brief placeholder (assumption)"}
+    4: {value: 1.0, source: "project brief placeholder (assumption)"}
+    0: {value: 1.0, source: "project brief placeholder (assumption)"}
+
+  roads:
+    buffer_m: {value: 150, source: "project brief"}
+    multiplier: {value: 0.8, source: "project brief placeholder (assumption)"}
+    highway_values: [motorway, trunk, primary, secondary, tertiary, unclassified, residential]
+
+osm:
+  min_substation_kv: {value: 115, source: "project brief"}
+  # Solar plants' own collector substations are tagged substation=generation in
+  # OSM. They are part of the plant, not a grid connection point, so they are
+  # not used as routing endpoints.
+  exclude_substation_types: [generation]
+
+candidates:
+  n_sites: 30
+  spacing_m: 5000
+  seed: 42
+  max_slope_pct: 5
+  allowed_nlcd: [31, 52, 71, 81, 82]
+  excluded_gap: [1, 2, 3]
+  min_distance_from_uspvdb_m: 1000
+
+routing:
+  engine: "skimage.graph.MCP_Geometric"
+  fully_connected: true
+
+validation:
+  start_buffer_m: 500
+  # The facility's own collector substation is not the end of the gen-tie. It is
+  # one tagged substation=generation, or one within own_substation_m of the
+  # facility polygon that is NOT tagged as a utility grid substation (an
+  # adjacent utility substation, e.g. Antonio 26 m from San Luis Solar Garden,
+  # is the real connection point, not part of the plant).
+  own_substation_m: 100
+  grid_substation_types: [transmission, distribution, minor_distribution]
+  # A line "reaches" a substation when it passes within this distance of the
+  # substation's OSM outline (or point).
+  substation_touch_m: 75
+  max_trace_km: 60
+  sample_spacing_m: 100
+  within_m: 250
+  min_matches_for_metrics: 3
+
+sensitivity:
+  # low: every non-1.0 multiplier moves halfway toward 1.0
+  # high: every non-1.0 multiplier's distance from 1.0 grows by 50%
+  low_factor: 0.5
+  high_factor: 1.5
+
+plots:
+  downsample: 4
