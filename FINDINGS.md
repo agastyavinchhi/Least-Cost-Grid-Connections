@@ -1,4 +1,4 @@
-# TieLine findings: what does a solar farm's grid connection really cost in the San Luis Valley?
+# Findings: what does a solar farm's grid connection really cost in the San Luis Valley?
 
 **Question:** in Colorado's San Luis Valley, how much does the cheapest grid connection for a
 solar farm differ from what straight-line distance to the nearest substation suggests? And do

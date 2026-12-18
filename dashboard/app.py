@@ -1,4 +1,4 @@
-"""TieLine dashboard: the interactive map and the cost model.
+"""Least-Cost Grid Connections dashboard: the interactive map and the cost model.
 
     streamlit run dashboard/app.py
 
@@ -13,7 +13,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "outputs"
 
-st.set_page_config(page_title="TieLine: least-cost grid connections", page_icon="⚡", layout="wide")
+st.set_page_config(page_title="Least-Cost Grid Connections", page_icon="⚡", layout="wide")
 
 
 @st.cache_data
@@ -28,7 +28,7 @@ res, cost, map_html = load(version=tuple(p.stat().st_mtime for p in
 cand = res[res.group == "candidate"]
 
 st.title("Where should a solar farm connect to the power grid?")
-st.caption("TieLine · a cost-mapping project for Colorado's San Luis Valley")
+st.caption("Least-Cost Grid Connections · a cost-mapping project for Colorado's San Luis Valley")
 
 tab_map, tab_cost = st.tabs(["Map", "How cost is estimated"])
 

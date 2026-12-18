@@ -1,4 +1,4 @@
-"""Run the TieLine pipeline end to end: python run_pipeline.py [--from STAGE] [--no-notebook]"""
+"""Run the pipeline end to end: python run_pipeline.py [--from STAGE] [--no-notebook]"""
 from __future__ import annotations
 
 import argparse
